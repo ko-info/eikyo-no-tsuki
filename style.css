@@ -10,7 +10,9 @@
   --line: rgba(190, 202, 218, 0.24);
 }
 
-/* 共通 */
+/* =========================
+   共通
+========================= */
 
 * {
   box-sizing: border-box;
@@ -25,7 +27,6 @@ body {
   color: var(--silver);
   font-family: "Noto Serif JP", "Yu Mincho", serif;
 
-  /* 紺色の和紙風。目立つ模様や星は使わない */
   background-color: var(--navy);
   background-image:
     repeating-linear-gradient(
@@ -48,12 +49,14 @@ body {
   display: none !important;
 }
 
-/* HOME・NOVEL共通レイアウト */
-
 .novel-page {
   min-height: 100vh;
   background-color: var(--navy);
 }
+
+/* =========================
+   ページ共通レイアウト
+========================= */
 
 .site-main {
   width: min(900px, calc(100% - 36px));
@@ -75,7 +78,9 @@ body {
   text-align: center;
 }
 
-/* エピソード一覧 */
+/* =========================
+   エピソード一覧
+========================= */
 
 .list-toolbar {
   display: flex;
@@ -171,36 +176,69 @@ body {
   line-height: 1.8;
 }
 
-/* NOVEL：一覧にもどる */
+/* =========================
+   一覧にもどるボタン
+========================= */
 
 .back-to-list {
   position: fixed;
   z-index: 20;
-  top: 20px;
-  left: 20px;
+  top: 22px;
+  left: 22px;
+
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  background: rgba(17, 28, 46, 0.94);
+  gap: 12px;
+
+  min-height: 46px;
+  padding: 0 20px;
+
+  border: 1px solid rgba(210, 219, 231, 0.48);
+  outline: 1px solid rgba(210, 219, 231, 0.16);
+  outline-offset: 4px;
+
+  background: rgba(19, 34, 55, 0.96);
   color: var(--silver);
+
+  font-family: "Noto Serif JP", "Yu Mincho", serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
   text-decoration: none;
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  transition: background 0.2s;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    transform 0.25s;
 }
 
 .back-to-list:hover {
-  background: var(--navy-light);
+  background: #263a56;
+  border-color: rgba(225, 229, 235, 0.8);
+  transform: translateX(-3px);
 }
 
-.back-to-list span:first-child {
+.back-arrow {
+  display: inline-block;
+  color: #c5d0df;
   font-family: sans-serif;
-  font-size: 1rem;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: transform 0.25s;
 }
 
-/* 本文ページ */
+.back-to-list:hover .back-arrow {
+  transform: translateX(-3px);
+}
+
+.back-label {
+  line-height: 1;
+}
+
+/* =========================
+   本文ページ
+========================= */
 
 .reader-heading {
   margin-bottom: 32px;
@@ -232,7 +270,9 @@ body {
   font-size: 0.78rem;
 }
 
-/* 読書設定 */
+/* =========================
+   読書設定
+========================= */
 
 .reader-settings {
   display: flex;
@@ -258,7 +298,9 @@ body {
   text-align: center;
 }
 
-/* 本文表示エリア */
+/* =========================
+   本文表示エリア
+========================= */
 
 .reading-area {
   overflow: auto;
@@ -295,7 +337,9 @@ body {
   font-size: 1.2rem;
 }
 
-/* 配色：選択順に対応 */
+/* =========================
+   本文の配色
+========================= */
 
 /* 白地・黒文字 */
 .reading-area.color-paper {
@@ -321,7 +365,9 @@ body {
   color: #f5f3ec;
 }
 
-/* 横書き・縦書き */
+/* =========================
+   横書き・縦書き
+========================= */
 
 .episode-body.writing-horizontal {
   writing-mode: horizontal-tb;
@@ -335,7 +381,9 @@ body {
   line-height: 2.2;
 }
 
-/* コメント */
+/* =========================
+   コメント
+========================= */
 
 .comments-section {
   margin-top: 75px;
@@ -494,9 +542,12 @@ body {
   line-height: 1.8;
 }
 
-/* スマートフォン */
+/* =========================
+   スマートフォン
+========================= */
 
 @media (max-width: 600px) {
+
   .site-main {
     width: calc(100% - 30px);
     padding-top: 85px;
@@ -516,9 +567,11 @@ body {
   }
 
   .back-to-list {
-    top: 12px;
-    left: 12px;
-    padding: 9px 11px;
+    top: 15px;
+    left: 15px;
+    min-height: 42px;
+    padding: 0 15px;
+    font-size: 0.78rem;
   }
 
   .reader-settings {
