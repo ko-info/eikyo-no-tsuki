@@ -1,507 +1,602 @@
 
-/* =====================================
-   盈虚の月は誰がために
-   Googleスプレッドシート連携
-===================================== */
+/* ==============================
+   設定
+============================== */
 
-const SHEET_URL =
+// Googleスプレッドシートの公開CSV
+const SHEET_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ9_3QR3hXOiP6Wxq4wQMy5_oPTjhfSDhfL2SyXuCKaR3KWwLnaywZkPhMnFCtZTe-rbF1d2koaihia/pub?gid=0&single=true&output=csv";
 
-const SETTINGS_KEY = "eikyo-settings";
+// Supabase
+const SUPABASE_URL = "https://xyubqxleizbgwtqshlsa.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_ojQd-GY6sStUtsaY7Dr4BQ_O0lZ0JJG";
 
-/* =====================================
-   CSV解析
-   セル内の改行・カンマにも対応
-===================================== */
+const supabaseClient =
+  window.supabase?.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+/* ==============================
+   CSV読み込み
+============================== */
 
 function parseCSV(text) {
   const rows = [];
   let row = [];
-  let value = "";
+  let cell = "";
   let quoted = false;
 
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
+    const next = text[i + 1];
 
     if (char === '"') {
-      if (quoted && text[i + 1] === '"') {
-        value += '"';
+      if (quoted && next === '"') {
+        cell += '"';
         i++;
       } else {
         quoted = !quoted;
       }
     } else if (char === "," && !quoted) {
-      row.push(value);
-      value = "";
+      row.push(cell);
+      cell = "";
     } else if ((char === "\n" || char === "\r") && !quoted) {
-      if (char === "\r" && text[i + 1] === "\n") {
-        i++;
-      }
-
-      row.push(value);
-
-      if (row.some(cell => cell.trim() !== "")) {
-        rows.push(row);
-      }
-
+      if (char === "\r" && next === "\n") i++;
+      row.push(cell);
+      rows.push(row);
       row = [];
-      value = "";
+      cell = "";
     } else {
-      value += char;
+      cell += char;
     }
   }
 
-  row.push(value);
-
-  if (row.some(cell => cell.trim() !== "")) {
+  if (cell !== "" || row.length > 0) {
+    row.push(cell);
     rows.push(row);
   }
 
   return rows;
 }
 
-/* =====================================
-   スプレッドシート取得
-===================================== */
+function normalizeId(value) {
+  const text = String(value ?? "").trim();
+  if (/^\d+$/.test(text)) {
+    return String(Number(text));
+  }
+  return text;
+}
+
+function formatDate(value) {
+  const text = String(value ?? "").trim();
+
+  const match = text.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+  if (match) {
+    return `${match[1]}/${Number(match[2])}/${Number(match[3])}公開`;
+  }
+
+  return text ? `${text}公開` : "";
+}
+
+function dateSortValue(value) {
+  const text = String(value ?? "").trim();
+  const match = text.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+
+  if (!match) return 0;
+
+  return new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3])
+  ).getTime();
+}
 
 async function getEpisodes() {
-  const response = await fetch(SHEET_URL, {
+  const response = await fetch(SHEET_CSV_URL, {
     cache: "no-store"
   });
 
   if (!response.ok) {
-    throw new Error("スプレッドシートを取得できません。");
+    throw new Error("スプレッドシートを読み込めませんでした。");
   }
 
   const csv = await response.text();
-  const rows = parseCSV(csv.replace(/^\uFEFF/, ""));
+  const rows = parseCSV(csv);
 
   if (rows.length < 2) return [];
 
-  const headers = rows[0].map(value => value.trim());
-
-  const required = [
-    "ID",
-    "エピソード番号",
-    "タイトル",
-    "キャプション",
-    "公開日",
-    "公開/非公開",
-    "本文"
-  ];
-
-  for (const name of required) {
-    if (!headers.includes(name)) {
-      throw new Error("スプレッドシートの列名を確認してください：" + name);
-    }
-  }
-
-  const index = {};
-
-  required.forEach(name => {
-    index[name] = headers.indexOf(name);
-  });
-
   return rows.slice(1)
-    .filter(row => row.length > 1)
-    .map(row => {
-      const id = (row[index["ID"]] || "").trim();
-      const number = (row[index["エピソード番号"]] || "").trim();
-
-      return {
-        id: id || number,
-        number,
-        title: (row[index["タイトル"]] || "").trim(),
-        caption: (row[index["キャプション"]] || "").trim(),
-        date: (row[index["公開日"]] || "").trim(),
-        status: (row[index["公開/非公開"]] || "").trim(),
-
-        // 本文は加工せず、そのまま保持
-        body: row[index["本文"]] || ""
-      };
-    })
-    .filter(episode =>
-      episode.status === "公開" &&
-      episode.id !== ""
-    )
-    .sort((a, b) =>
-      a.date.localeCompare(b.date, "ja")
-    );
+    .filter(row => row.some(cell => cell !== ""))
+    .map((row, index) => ({
+      id: String(row[0] || index + 1).trim(),
+      number: String(row[1] || "").trim(),
+      title: String(row[2] || "").trim(),
+      caption: String(row[3] || "").trim(),
+      date: String(row[4] || "").trim(),
+      status: String(row[5] || "").trim(),
+      body: String(row[6] ?? "")
+    }))
+    .filter(episode => episode.status === "公開");
 }
 
-/* =====================================
-   エピソードカード
-===================================== */
+/* ==============================
+   エピソード一覧
+============================== */
 
-function createEpisodeCard(episode) {
-  const link = document.createElement("a");
+const episodeList = document.getElementById("episode-list");
+const episodesElement = document.getElementById("episodes");
+const sortOrder = document.getElementById("sort-order");
+const reader = document.getElementById("reader");
+const pageError = document.getElementById("page-error");
 
-  link.className = "episode-card";
-  link.href =
-    "novel.html?id=" + encodeURIComponent(episode.id);
+let allEpisodes = [];
+let currentEpisode = null;
 
-  const meta = document.createElement("div");
-  meta.className = "episode-meta";
-  meta.textContent =
-    episode.number + " ・ " + episode.date;
-
-  const title = document.createElement("h3");
-  title.textContent = episode.title;
-
-  const caption = document.createElement("p");
-  caption.textContent = episode.caption;
-
-  link.append(meta, title, caption);
-
-  return link;
+function showError(message) {
+  pageError.hidden = false;
+  pageError.textContent = message;
 }
 
-/* =====================================
-   HOME
-===================================== */
+function renderEpisodeList() {
+  episodesElement.replaceChildren();
 
-function renderHome(episodes) {
-  const container = document.getElementById("latest-episode");
+  const sorted = [...allEpisodes].sort((a, b) => {
+    const difference = dateSortValue(a.date) - dateSortValue(b.date);
+    return sortOrder.value === "old" ? difference : -difference;
+  });
 
-  if (!container) return;
-
-  container.replaceChildren();
-
-  const latest = [...episodes].reverse().slice(0, 3);
-
-  if (latest.length === 0) {
-    container.textContent = "公開中の作品はありません。";
+  if (sorted.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-message";
+    empty.textContent = "現在公開されているエピソードはありません。";
+    episodesElement.appendChild(empty);
     return;
   }
 
-  latest.forEach(episode => {
-    container.appendChild(createEpisodeCard(episode));
+  sorted.forEach(episode => {
+    const link = document.createElement("a");
+    link.className = "episode-card";
+    link.href = `novel.html?id=${encodeURIComponent(episode.id)}`;
+
+    const number = document.createElement("p");
+    number.className = "episode-card-number";
+    number.textContent = episode.number;
+
+    const title = document.createElement("h2");
+    title.className = "episode-card-title";
+    title.textContent = episode.title;
+
+    const caption = document.createElement("p");
+    caption.className = "episode-card-caption";
+    caption.textContent = episode.caption;
+
+    const date = document.createElement("p");
+    date.className = "episode-card-date";
+    date.textContent = formatDate(episode.date);
+
+    link.append(number, title, caption, date);
+    episodesElement.appendChild(link);
   });
 }
 
-/* =====================================
-   物語一覧
-===================================== */
+sortOrder?.addEventListener("change", renderEpisodeList);
 
-function renderNovelList(episodes) {
-  const container = document.getElementById("episode-list");
-
-  if (!container) return;
-
-  container.replaceChildren();
-
-  if (episodes.length === 0) {
-    container.textContent = "公開中の作品はありません。";
-    return;
-  }
-
-  [...episodes].reverse().forEach(episode => {
-    container.appendChild(createEpisodeCard(episode));
-  });
-}
-
-/* =====================================
+/* ==============================
    読書設定
-===================================== */
+============================== */
 
-function getSettings() {
-  const defaults = {
-    font: "mincho",
-    color: "white-black",
-    direction: "vertical",
-    size: "medium"
-  };
+const readingArea = document.getElementById("reading-area");
+const episodeBody = document.getElementById("episode-body");
 
+const fontChoice = document.getElementById("font-choice");
+const sizeChoice = document.getElementById("size-choice");
+const colorChoice = document.getElementById("color-choice");
+const writingChoice = document.getElementById("writing-choice");
+
+const SETTINGS_KEY = "eikyo-reading-settings";
+
+function loadSettings() {
   try {
-    return {
-      ...defaults,
-      ...JSON.parse(
-        localStorage.getItem(SETTINGS_KEY) || "{}"
-      )
-    };
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
   } catch {
-    return defaults;
+    return {};
   }
 }
 
 function applySettings() {
-  const settings = getSettings();
-  const article = document.getElementById("reader-text");
+  episodeBody.classList.toggle(
+    "font-gothic",
+    fontChoice.value === "gothic"
+  );
 
-  if (!article) return;
+  episodeBody.classList.remove(
+    "size-small",
+    "size-medium",
+    "size-large",
+    "writing-vertical",
+    "writing-horizontal"
+  );
 
-  article.className =
-    "reader-text" +
-    " font-" + settings.font +
-    " color-" + settings.color +
-    " direction-" + settings.direction +
-    " size-" + settings.size;
+  episodeBody.classList.add(`size-${sizeChoice.value}`);
+  episodeBody.classList.add(`writing-${writingChoice.value}`);
 
-  document.getElementById("font-setting").value =
-    settings.font;
+  readingArea.classList.remove(
+    "color-paper",
+    "color-night",
+    "color-dark",
+    "color-blue"
+  );
 
-  document.getElementById("color-setting").value =
-    settings.color;
+  readingArea.classList.add(`color-${colorChoice.value}`);
 
-  document.getElementById("direction-setting").value =
-    settings.direction;
-
-  document.getElementById("size-setting").value =
-    settings.size;
-}
-
-function setupSettings() {
-  const mapping = {
-    "font-setting": "font",
-    "color-setting": "color",
-    "direction-setting": "direction",
-    "size-setting": "size"
+  const settings = {
+    font: fontChoice.value,
+    size: sizeChoice.value,
+    color: colorChoice.value,
+    writing: writingChoice.value
   };
 
-  Object.entries(mapping).forEach(([elementId, key]) => {
-    const element = document.getElementById(elementId);
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
 
-    element.addEventListener("change", () => {
-      const settings = getSettings();
-      settings[key] = element.value;
+function initializeSettings() {
+  const settings = loadSettings();
 
-      localStorage.setItem(
-        SETTINGS_KEY,
-        JSON.stringify(settings)
-      );
+  if (settings.font) fontChoice.value = settings.font;
+  if (settings.size) sizeChoice.value = settings.size;
+  if (settings.color) colorChoice.value = settings.color;
+  if (settings.writing) writingChoice.value = settings.writing;
 
-      applySettings();
+  [fontChoice, sizeChoice, colorChoice, writingChoice]
+    .forEach(control => {
+      control.addEventListener("change", applySettings);
     });
-  });
 
   applySettings();
 }
 
-/* =====================================
-   しおり・読書位置
-===================================== */
+/* ==============================
+   読書位置の自動保存・復元
+============================== */
 
-function bookmarkKey(id) {
-  return "eikyo-bookmark-" + id;
+let savePositionTimer = null;
+
+function positionKey() {
+  return `eikyo-reading-position-${currentEpisode.id}`;
 }
 
-function savePosition(id, article) {
+function saveReadingPosition() {
+  if (!currentEpisode) return;
+
   const position = {
-    top: article.scrollTop,
-    left: article.scrollLeft
+    top: readingArea.scrollTop,
+    left: readingArea.scrollLeft
   };
 
-  localStorage.setItem(
-    bookmarkKey(id),
-    JSON.stringify(position)
-  );
+  localStorage.setItem(positionKey(), JSON.stringify(position));
 }
 
-function setupBookmarks(id) {
-  const article = document.getElementById("reader-text");
-  const message = document.getElementById("bookmark-message");
-  const manual = document.getElementById("manual-bookmark");
-  const goTop = document.getElementById("go-top");
+function restoreReadingPosition() {
+  if (!currentEpisode) return;
 
-  let timer;
+  const key = positionKey();
+  const saved = localStorage.getItem(key);
 
-  const saved = localStorage.getItem(bookmarkKey(id));
+  if (!saved) return;
 
-  // スクロール位置を自動保存
-  article.addEventListener("scroll", () => {
-    clearTimeout(timer);
+  try {
+    const position = JSON.parse(saved);
 
-    timer = setTimeout(() => {
-      savePosition(id, article);
-    }, 500);
-  });
+    requestAnimationFrame(() => {
+      readingArea.scrollTop = Number(position.top) || 0;
+      readingArea.scrollLeft = Number(position.left) || 0;
 
-  // 手動しおり
-  manual.addEventListener("click", () => {
-    savePosition(id, article);
-    message.textContent = "この位置にしおりを保存しました。";
-  });
+      const notice = document.getElementById("restore-notice");
+      notice.hidden = false;
 
-  // 前回の位置に復元
-  if (saved) {
-    try {
-      const position = JSON.parse(saved);
-
-      requestAnimationFrame(() => {
-        article.scrollTop = position.top || 0;
-        article.scrollLeft = position.left || 0;
-
-        message.textContent =
-          "前回読んだ位置に移動しました。";
-
-        goTop.hidden = false;
-      });
-    } catch {
-      localStorage.removeItem(bookmarkKey(id));
-    }
-  }
-
-  // 先頭へ
-  goTop.addEventListener("click", () => {
-    article.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "smooth"
+      setTimeout(() => {
+        notice.hidden = true;
+      }, 3000);
     });
-
-    message.textContent = "先頭に移動しました。";
-    goTop.hidden = true;
-
-    savePosition(id, article);
-  });
-}
-
-/* =====================================
-   掲示板
-===================================== */
-
-function setupComments() {
-  const area = document.getElementById("comments-area");
-  const notice = document.getElementById("comments-notice");
-
-  if (!area) return;
-
-  area.hidden = false;
-
-  const isLocal =
-    location.hostname === "localhost" ||
-    location.hostname === "127.0.0.1" ||
-    location.protocol === "file:";
-
-  if (isLocal) {
-    notice.textContent =
-      "掲示板はサイト公開後、サービスの設定を完了すると表示されます。";
-    return;
-  }
-
-  notice.textContent =
-    "掲示板を読み込んでいます……";
-
-  if (!document.querySelector("[data-disfora-script]")) {
-    const script = document.createElement("script");
-
-    script.src = "https://disfora.com/public/disfora.js";
-    script.async = true;
-    script.setAttribute("data-disfora-script", "true");
-
-    document.body.appendChild(script);
+  } catch {
+    localStorage.removeItem(key);
   }
 }
 
-/* =====================================
+readingArea?.addEventListener("scroll", () => {
+  clearTimeout(savePositionTimer);
+  savePositionTimer = setTimeout(saveReadingPosition, 250);
+});
+
+window.addEventListener("beforeunload", saveReadingPosition);
+
+/* ==============================
    本文表示
-===================================== */
+============================== */
 
-function renderReader(episodes, id) {
-  const episode = episodes.find(item => item.id === id);
+function displayEpisode(episode) {
+  currentEpisode = episode;
 
-  const listSection =
-    document.getElementById("episode-list-section");
-
-  const reader =
-    document.getElementById("reader");
-
-  if (!episode) {
-    const list = document.getElementById("episode-list");
-    list.textContent = "作品が見つかりません。";
-    return;
-  }
-
-  listSection.hidden = true;
+  episodeList.hidden = true;
   reader.hidden = false;
 
-  document.getElementById("reader-chapter").textContent =
-    episode.number;
+  document.getElementById("episode-number").textContent = episode.number;
+  document.getElementById("episode-title").textContent = episode.title;
+  document.getElementById("episode-caption").textContent = episode.caption;
+  document.getElementById("episode-date").textContent = formatDate(episode.date);
 
-  document.getElementById("reader-title").textContent =
-    episode.title;
+  // 本文はHTMLとして解釈せず、文字列のまま表示する
+  episodeBody.textContent = episode.body;
 
-  document.getElementById("reader-subtitle").textContent =
-    episode.caption;
+  document.title = `${episode.title}｜盈虚の月は誰がために`;
 
-  document.getElementById("reader-date").textContent =
-    episode.date;
-
-  // 本文は一つのセルの内容をそのまま表示
-  const article = document.getElementById("reader-text");
-  article.textContent = episode.body;
-
-  setupSettings();
-  setupBookmarks(episode.id);
-  setupComments();
-
-  // 前後のエピソード
-  const index = episodes.findIndex(item => item.id === id);
-
-  const previous =
-    document.getElementById("previous-episode");
-
-  const next =
-    document.getElementById("next-episode");
-
-  previous.disabled = index <= 0;
-  next.disabled = index >= episodes.length - 1;
-
-  previous.onclick = () => {
-    if (index > 0) {
-      location.href =
-        "novel.html?id=" +
-        encodeURIComponent(episodes[index - 1].id);
-    }
-  };
-
-  next.onclick = () => {
-    if (index < episodes.length - 1) {
-      location.href =
-        "novel.html?id=" +
-        encodeURIComponent(episodes[index + 1].id);
-    }
-  };
+  initializeSettings();
+  restoreReadingPosition();
+  loadComments();
 }
 
-/* =====================================
+/* ==============================
+   コメント・返信
+============================== */
+
+const commentForm = document.getElementById("comment-form");
+const commentList = document.getElementById("comment-list");
+const commentStatus = document.getElementById("comment-status");
+
+function createElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function makeReplyForm(parentId) {
+  const form = createElement("form", "reply-form");
+
+  const nameLabel = createElement("label", "", "ニックネーム");
+  const nameInput = document.createElement("input");
+  nameInput.maxLength = 20;
+  nameInput.required = true;
+  nameInput.placeholder = "ニックネーム";
+
+  const bodyLabel = createElement("label", "", "返信");
+  const bodyInput = document.createElement("textarea");
+  bodyInput.maxLength = 2000;
+  bodyInput.required = true;
+  bodyInput.placeholder = "返信を記入";
+
+  const submit = createElement("button", "submit-button", "返信を送信");
+  submit.type = "submit";
+
+  const status = createElement("p", "form-status");
+
+  form.append(
+    nameLabel,
+    nameInput,
+    bodyLabel,
+    bodyInput,
+    submit,
+    status
+  );
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    await sendComment({
+      nickname: nameInput.value,
+      body: bodyInput.value,
+      parentId,
+      button: submit,
+      status
+    });
+
+    if (status.dataset.success === "true") {
+      form.remove();
+    }
+  });
+
+  return form;
+}
+
+function renderComment(comment, replies = []) {
+  const item = createElement("div", "comment-item");
+
+  const name = createElement(
+    "p",
+    "comment-name",
+    `${comment.nickname}さん`
+  );
+
+  const body = createElement("p", "comment-text", comment.body);
+
+  const date = new Date(comment.created_at);
+  const meta = createElement(
+    "p",
+    "comment-meta",
+    Number.isNaN(date.getTime()) ? "" : date.toLocaleString("ja-JP")
+  );
+
+  item.append(name, body, meta);
+
+  if (!comment.parent_id) {
+    const replyButton = createElement("button", "reply-button", "返信");
+    replyButton.type = "button";
+
+    replyButton.addEventListener("click", () => {
+      if (item.querySelector(".reply-form")) return;
+      item.appendChild(makeReplyForm(comment.id));
+      replyButton.disabled = true;
+    });
+
+    item.appendChild(replyButton);
+  }
+
+  if (replies.length > 0) {
+    const replyList = createElement("div", "reply-list");
+    replies.forEach(reply => {
+      replyList.appendChild(renderComment(reply));
+    });
+    item.appendChild(replyList);
+  }
+
+  return item;
+}
+
+async function loadComments() {
+  commentList.replaceChildren();
+
+  if (!supabaseClient) {
+    commentList.appendChild(
+      createElement(
+        "p",
+        "empty-message",
+        "コメント機能に接続できません。設定を確認してください。"
+      )
+    );
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("comments")
+    .select("*")
+    .eq("episode_id", currentEpisode.id)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("コメント取得エラー:", error);
+    commentList.appendChild(
+      createElement(
+        "p",
+        "empty-message",
+        "コメントを読み込めませんでした。時間をおいて再度お試しください。"
+      )
+    );
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    commentList.appendChild(
+      createElement("p", "empty-message", "まだコメントはありません。")
+    );
+    return;
+  }
+
+  const roots = data.filter(comment => !comment.parent_id);
+  const replies = data.filter(comment => comment.parent_id);
+
+  roots.forEach(comment => {
+    const children = replies.filter(
+      reply => String(reply.parent_id) === String(comment.id)
+    );
+    commentList.appendChild(renderComment(comment, children));
+  });
+}
+
+async function sendComment({
+  nickname,
+  body,
+  parentId = null,
+  button,
+  status
+}) {
+  const cleanNickname = nickname.trim();
+  const cleanBody = body.trim();
+
+  if (!cleanNickname || !cleanBody) {
+    status.textContent = "ニックネームとコメントを入力してください。";
+    return;
+  }
+
+  if (cleanNickname.length > 20 || cleanBody.length > 2000) {
+    status.textContent = "文字数の上限を超えています。";
+    return;
+  }
+
+  if (!supabaseClient) {
+    status.textContent = "コメント機能に接続できません。";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "送信しています…";
+  status.dataset.success = "false";
+
+  const { error } = await supabaseClient
+    .from("comments")
+    .insert({
+      episode_id: currentEpisode.id,
+      nickname: cleanNickname,
+      body: cleanBody,
+      parent_id: parentId
+    });
+
+  button.disabled = false;
+
+  if (error) {
+    console.error("コメント送信エラー:", error);
+    status.textContent =
+      "送信できませんでした。時間をおいて再度お試しください。";
+    return;
+  }
+
+  status.textContent = "投稿しました！";
+  status.dataset.success = "true";
+
+  if (!parentId) {
+    commentForm.reset();
+  }
+
+  await loadComments();
+}
+
+commentForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = commentForm.querySelector("button[type='submit']");
+
+  await sendComment({
+    nickname: document.getElementById("nickname").value,
+    body: document.getElementById("comment-body").value,
+    button,
+    status: commentStatus
+  });
+});
+
+/* ==============================
    起動
-===================================== */
+============================== */
 
-async function startSite() {
+async function start() {
   try {
-    const episodes = await getEpisodes();
+    allEpisodes = await getEpisodes();
 
-    if (document.body.dataset.page === "home") {
-      renderHome(episodes);
-    }
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get("id");
 
-    if (document.body.dataset.page === "novel") {
-      renderNovelList(episodes);
+    if (requestedId !== null) {
+      const episode = allEpisodes.find(
+        item => normalizeId(item.id) === normalizeId(requestedId)
+      );
 
-      const id =
-        new URLSearchParams(location.search).get("id");
-
-      if (id) {
-        renderReader(episodes, id);
+      if (!episode) {
+        episodeList.hidden = true;
+        showError("指定されたエピソードが見つかりません。公開状態やIDを確認してください。");
+        return;
       }
+
+      displayEpisode(episode);
+      return;
     }
 
+    renderEpisodeList();
   } catch (error) {
     console.error(error);
-
-    const containers = [
-      document.getElementById("latest-episode"),
-      document.getElementById("episode-list")
-    ];
-
-    containers.forEach(container => {
-      if (container) {
-        container.textContent =
-          "作品データを読み込めませんでした。スプレッドシートの公開設定と列名を確認してください。";
-      }
-    });
+    showError(
+      "エピソードを読み込めませんでした。スプレッドシートの公開設定や通信状況を確認してください。"
+    );
   }
 }
 
-document.addEventListener("DOMContentLoaded", startSite);
+start();
