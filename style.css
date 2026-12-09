@@ -2,12 +2,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap');
 
 :root {
-  --navy: #101d33;
-  --navy-light: #1b2d49;
-  --gold: #c5a45d;
-  --white: #f8f7f2;
-  --muted: #aab5c5;
-  --line: rgba(197, 164, 93, 0.28);
+  --navy: #111d30;
+  --navy-deep: #0c1728;
+  --navy-light: #1d2b40;
+  --silver: #e1e5eb;
+  --silver-muted: #aeb9c8;
+  --line: rgba(190, 202, 218, 0.28);
 }
 
 * {
@@ -21,7 +21,7 @@ html {
 body {
   margin: 0;
   background: var(--navy);
-  color: var(--white);
+  color: var(--silver);
   font-family: "Noto Serif JP", "Yu Mincho", serif;
 }
 
@@ -29,59 +29,159 @@ body {
   display: none !important;
 }
 
-/* 夜空 */
+/* HOME */
 
 .home-page {
   min-height: 100vh;
-  overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 45%, #263a58 0%, #172943 38%, #101d33 78%);
+    radial-gradient(ellipse at 50% 0%, #263750 0%, transparent 58%),
+    linear-gradient(150deg, #17263c, #0c1728 75%);
+}
+
+.home-layout {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .home-hero {
   position: relative;
-  display: grid;
-  min-height: 100svh;
-  place-items: center;
-  padding: 30px;
   isolation: isolate;
+  display: flex;
+  min-height: 650px;
+  height: min(78vh, 780px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 65px 20px 50px;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(83, 103, 130, 0.15), transparent 60%);
 }
 
-.star-field {
+.hero-decoration {
   position: absolute;
-  inset: 0;
   z-index: -1;
-  opacity: 0.75;
-  background-image:
-    radial-gradient(1px 1px at 8% 18%, #fff, transparent),
-    radial-gradient(1px 1px at 22% 72%, #fff, transparent),
-    radial-gradient(2px 2px at 38% 27%, #e6d6a7, transparent),
-    radial-gradient(1px 1px at 51% 82%, #fff, transparent),
-    radial-gradient(1px 1px at 68% 16%, #fff, transparent),
-    radial-gradient(2px 2px at 81% 62%, #e6d6a7, transparent),
-    radial-gradient(1px 1px at 93% 31%, #fff, transparent),
-    radial-gradient(1px 1px at 74% 90%, #fff, transparent);
-  background-size: 280px 260px;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.moon {
+  position: absolute;
+  top: 14%;
+  right: 16%;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, #e6e8eb, #aab4c2 58%, #778397);
+  opacity: 0.65;
+  box-shadow: 0 0 70px rgba(190, 202, 218, 0.12);
+}
+
+.moon::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 30px;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: #17263c;
+}
+
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(700px, 90vw);
+  height: 220px;
+  border: 1px solid rgba(190, 202, 218, 0.12);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-20deg);
+}
+
+.orbit-two {
+  width: min(580px, 80vw);
+  height: 310px;
+  transform: translate(-50%, -50%) rotate(30deg);
+  opacity: 0.55;
+}
+
+.hero-kicker {
+  margin: 0 0 35px;
+  color: var(--silver-muted);
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
 }
 
 .main-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   margin: 0;
-  color: #f7f3e8;
+  color: var(--silver);
   font-family: "Noto Serif JP", "Yu Mincho", serif;
-  font-size: clamp(2rem, 6vw, 4.5rem);
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: clamp(2.1rem, 7vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: 0.18em;
   line-height: 1.8;
   text-align: center;
-  text-shadow: 0 0 28px rgba(197, 164, 93, 0.18);
+  text-shadow: 0 2px 18px rgba(220, 228, 240, 0.13);
 }
 
-/* 共通 */
+.main-title span {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero-divider {
+  width: 45px;
+  height: 1px;
+  margin: 35px 0 30px;
+  background: var(--silver-muted);
+  opacity: 0.7;
+}
+
+.enter-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-width: 190px;
+  padding: 14px 22px;
+  border: 1px solid rgba(190, 202, 218, 0.6);
+  color: var(--silver);
+  text-decoration: none;
+  font-size: 0.9rem;
+  letter-spacing: 0.16em;
+  transition: background 0.25s, color 0.25s;
+}
+
+.enter-button:hover {
+  background: rgba(225, 229, 235, 0.12);
+}
+
+.home-footer {
+  margin-top: auto;
+  padding: 20px;
+  border-top: 1px solid rgba(190, 202, 218, 0.12);
+  color: #8795a8;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+/* 小説ページ */
 
 .novel-page {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 50% 0%, #203653 0%, var(--navy) 55%);
+    radial-gradient(ellipse at 50% 0%, #20334e 0%, var(--navy) 55%);
 }
 
 .home-icon {
@@ -95,8 +195,8 @@ body {
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(16, 29, 51, 0.82);
-  color: var(--gold);
+  background: rgba(16, 29, 51, 0.9);
+  color: var(--silver);
   transition: background 0.2s, transform 0.2s;
 }
 
@@ -123,7 +223,7 @@ body {
 
 .page-title {
   margin: 0 0 58px;
-  color: var(--white);
+  color: var(--silver);
   font-size: clamp(1.5rem, 4vw, 2.3rem);
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -131,7 +231,7 @@ body {
 }
 
 .section-caption {
-  color: var(--gold);
+  color: var(--silver-muted);
   font-family: "Noto Sans JP", sans-serif;
   font-size: 0.72rem;
   letter-spacing: 0.2em;
@@ -151,7 +251,7 @@ body {
 
 .sort-label,
 .setting-group label {
-  color: var(--muted);
+  color: var(--silver-muted);
   font-size: 0.8rem;
 }
 
@@ -161,7 +261,7 @@ body {
   border: 1px solid var(--line);
   border-radius: 3px;
   background: #172943;
-  color: var(--white);
+  color: var(--silver);
   font: inherit;
   font-size: 0.85rem;
 }
@@ -188,14 +288,14 @@ body {
 
 .episode-card-number {
   margin: 0 0 7px;
-  color: var(--gold);
+  color: var(--silver-muted);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
 }
 
 .episode-card-title {
   margin: 0;
-  color: var(--white);
+  color: var(--silver);
   font-size: 1.15rem;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -203,7 +303,7 @@ body {
 
 .episode-card-caption {
   margin: 9px 0 0;
-  color: var(--muted);
+  color: var(--silver-muted);
   font-size: 0.88rem;
   line-height: 1.8;
 }
@@ -218,7 +318,7 @@ body {
 .loading-message,
 .empty-message {
   padding: 30px 0;
-  color: var(--muted);
+  color: var(--silver-muted);
   text-align: center;
   line-height: 1.8;
 }
@@ -231,7 +331,7 @@ body {
 }
 
 .episode-number {
-  color: var(--gold);
+  color: var(--silver-muted);
   font-size: 0.9rem;
   letter-spacing: 0.12em;
 }
@@ -244,7 +344,7 @@ body {
 }
 
 .reader-caption {
-  color: var(--muted);
+  color: var(--silver-muted);
   line-height: 1.9;
 }
 
@@ -273,7 +373,7 @@ body {
 
 .restore-notice {
   margin: 16px 0;
-  color: var(--gold);
+  color: var(--silver-muted);
   font-size: 0.85rem;
   text-align: center;
 }
@@ -283,7 +383,7 @@ body {
   min-height: 300px;
   max-height: 75vh;
   padding: 34px;
-  border: 1px solid rgba(197, 164, 93, 0.22);
+  border: 1px solid rgba(190, 202, 218, 0.22);
   border-radius: 2px;
   background: #f8f7f2;
   color: #20232a;
@@ -355,7 +455,7 @@ body {
 
 .comments-title {
   margin: 0;
-  color: var(--white);
+  color: var(--silver);
   font-size: 1.7rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -363,7 +463,7 @@ body {
 
 .comments-description {
   margin: 12px 0 28px;
-  color: var(--muted);
+  color: var(--silver-muted);
   font-size: 0.83rem;
   line-height: 1.9;
 }
@@ -379,7 +479,7 @@ body {
 
 .comment-form label,
 .reply-form label {
-  color: var(--muted);
+  color: var(--silver-muted);
   font-size: 0.83rem;
 }
 
@@ -393,7 +493,7 @@ body {
   border-radius: 2px;
   outline: none;
   background: rgba(5, 13, 26, 0.5);
-  color: var(--white);
+  color: var(--silver);
   font: inherit;
   font-size: 0.9rem;
 }
@@ -402,7 +502,7 @@ body {
 .comment-form textarea:focus,
 .reply-form input:focus,
 .reply-form textarea:focus {
-  border-color: var(--gold);
+  border-color: var(--silver-muted);
 }
 
 .comment-form textarea,
@@ -415,18 +515,17 @@ body {
   align-self: flex-end;
   min-width: 100px;
   padding: 11px 24px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--silver-muted);
   border-radius: 2px;
   background: transparent;
-  color: var(--gold);
+  color: var(--silver);
   font: inherit;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
 
 .submit-button:hover {
-  background: var(--gold);
-  color: var(--navy);
+  background: rgba(225, 229, 235, 0.13);
 }
 
 .submit-button:disabled {
@@ -437,7 +536,7 @@ body {
 .form-status {
   min-height: 1.2em;
   margin: 0;
-  color: var(--gold);
+  color: var(--silver-muted);
   font-size: 0.82rem;
 }
 
@@ -452,13 +551,13 @@ body {
 
 .comment-name {
   margin: 0 0 9px;
-  color: var(--gold);
+  color: var(--silver);
   font-size: 0.9rem;
 }
 
 .comment-text {
   margin: 0;
-  color: var(--white);
+  color: var(--silver);
   font-size: 0.92rem;
   line-height: 1.9;
   white-space: pre-wrap;
@@ -477,7 +576,7 @@ body {
   padding: 5px 12px;
   border: 1px solid var(--line);
   background: transparent;
-  color: var(--gold);
+  color: var(--silver-muted);
   font: inherit;
   font-size: 0.78rem;
   cursor: pointer;
@@ -508,6 +607,44 @@ body {
 /* スマートフォン */
 
 @media (max-width: 600px) {
+  .home-hero {
+    min-height: 530px;
+    height: 75svh;
+    padding: 65px 15px 40px;
+  }
+
+  .hero-kicker {
+    margin-bottom: 25px;
+    font-size: 0.65rem;
+  }
+
+  .main-title {
+    gap: 5px;
+    font-size: clamp(2rem, 9vw, 3rem);
+    letter-spacing: 0.12em;
+  }
+
+  .moon {
+    top: 12%;
+    right: 8%;
+    width: 85px;
+    height: 85px;
+  }
+
+  .moon::after {
+    width: 85px;
+    height: 85px;
+    left: 20px;
+  }
+
+  .orbit {
+    height: 150px;
+  }
+
+  .orbit-two {
+    height: 230px;
+  }
+
   .home-icon {
     top: 14px;
     left: 14px;
