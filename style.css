@@ -1,0 +1,514 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
+
+:root {
+  --navy: #234A78;
+  --deep-navy: #172B49;
+  --gold: #C5A45D;
+  --paper: #F5F3ED;
+  --white: #FFFFFF;
+  --gray: #687789;
+  --border: #E5E9EF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--deep-navy);
+  font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
+  line-height: 1.9;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* HEADER */
+
+.site-header {
+  height: 68px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.site-logo {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--deep-navy);
+  font-size: 14px;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 25px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.site-header nav a:hover,
+.text-link:hover {
+  color: var(--gold);
+}
+
+/* HERO */
+
+.hero {
+  min-height: 510px;
+  padding: 90px 20px;
+  background:
+    radial-gradient(circle at 75% 25%, #345477 0, transparent 28%),
+    linear-gradient(135deg, #172B49, #0E1B30);
+  color: var(--white);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-en,
+.section-label {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  font-weight: 600;
+}
+
+.hero h1 {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: clamp(34px, 7vw, 58px);
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  margin: 15px 0;
+}
+
+.hero-subtitle {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #E5E9EF;
+}
+
+.primary-button,
+.secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 22px;
+  border: 1px solid var(--navy);
+  border-radius: 2px;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.primary-button {
+  background: var(--navy);
+  color: white;
+}
+
+.hero .primary-button {
+  margin-top: 25px;
+  background: var(--gold);
+  color: var(--deep-navy);
+  border-color: var(--gold);
+}
+
+.primary-button:hover {
+  opacity: 0.82;
+}
+
+.secondary-button {
+  background: white;
+  color: var(--navy);
+}
+
+.secondary-button:hover {
+  background: #F0F3F7;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* HOME */
+
+.home-section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 75px 24px;
+}
+
+.home-section h2,
+.page-heading h1,
+.comments-section h2 {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.about-section {
+  background: var(--paper);
+  max-width: none;
+  padding-left: max(24px, calc((100% - 850px) / 2));
+  padding-right: max(24px, calc((100% - 850px) / 2));
+}
+
+.about-section p:not(.section-label) {
+  max-width: 650px;
+  font-size: 14px;
+}
+
+.episode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 25px 0;
+}
+
+.episode-card {
+  display: block;
+  border: 1px solid var(--border);
+  padding: 20px;
+  background: white;
+  transition: 0.2s;
+}
+
+.episode-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.episode-card h3 {
+  font-family: "Yu Mincho", serif;
+  font-weight: 500;
+  margin: 8px 0;
+}
+
+.episode-card p {
+  font-size: 12px;
+  color: var(--gray);
+}
+
+.episode-meta {
+  font-size: 11px;
+  color: var(--gray);
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: 15px;
+  color: var(--navy);
+  font-size: 13px;
+}
+
+/* NOVEL LIST */
+
+.novel-main {
+  max-width: 900px;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 55px 24px 90px;
+}
+
+.page-heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.page-heading h1 {
+  font-size: 32px;
+}
+
+.episode-list {
+  display: grid;
+  gap: 12px;
+}
+
+.episode-list .episode-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.loading-message {
+  color: var(--gray);
+  text-align: center;
+}
+
+/* READER */
+
+.back-link {
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.reader-heading {
+  text-align: center;
+  padding: 55px 10px 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-chapter {
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  font-size: 13px;
+}
+
+.reader-heading h1 {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.reader-subtitle,
+.reader-date {
+  color: var(--gray);
+  font-size: 12px;
+}
+
+/* SETTINGS */
+
+.settings-panel {
+  margin: 30px 0 20px;
+  padding: 20px;
+  background: var(--paper);
+}
+
+.settings-panel h2 {
+  font-size: 14px;
+  margin: 0 0 15px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.settings-grid label {
+  font-size: 11px;
+  color: var(--gray);
+}
+
+.settings-grid select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px;
+  background: white;
+  border: 1px solid var(--border);
+  color: var(--deep-navy);
+  font-size: 12px;
+}
+
+/* BOOKMARK */
+
+.bookmark-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.bookmark-tools p {
+  width: 100%;
+  margin: 0;
+  color: var(--gray);
+  font-size: 12px;
+}
+
+/* TEXT */
+
+.reader-text {
+  height: min(75vh, 760px);
+  min-height: 400px;
+  overflow: auto;
+  padding: 35px;
+  border: 1px solid var(--border);
+  background: white;
+  color: #20242A;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: 16px;
+  line-height: 2.2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.reader-text.font-gothic {
+  font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
+}
+
+.reader-text.font-mincho {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+
+.reader-text.size-small {
+  font-size: 14px;
+}
+
+.reader-text.size-medium {
+  font-size: 16px;
+}
+
+.reader-text.size-large {
+  font-size: 19px;
+}
+
+.reader-text.color-white-black {
+  background: white;
+  color: #20242A;
+}
+
+.reader-text.color-white-navy {
+  background: white;
+  color: var(--deep-navy);
+}
+
+.reader-text.color-black-white {
+  background: #151515;
+  color: #F5F5F5;
+  border-color: #333;
+}
+
+.reader-text.color-navy-white {
+  background: var(--deep-navy);
+  color: white;
+  border-color: var(--deep-navy);
+}
+
+.reader-text.direction-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  width: 100%;
+  height: min(75vh, 760px);
+  line-height: 2.2;
+}
+
+.reader-text.direction-horizontal {
+  writing-mode: horizontal-tb;
+  width: 100%;
+  height: min(75vh, 760px);
+  line-height: 2.2;
+}
+
+/* NAVIGATION */
+
+.episode-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 25px 0 70px;
+}
+
+/* COMMENTS */
+
+.comments-section {
+  border-top: 1px solid var(--border);
+  padding-top: 45px;
+}
+
+.comments-section h2 {
+  font-size: 25px;
+}
+
+.comments-intro,
+.comments-notice {
+  color: var(--gray);
+  font-size: 13px;
+}
+
+.comments-area {
+  margin-top: 25px;
+  min-height: 100px;
+}
+
+/* FOOTER */
+
+.site-footer {
+  padding: 35px 20px;
+  background: var(--deep-navy);
+  color: white;
+  text-align: center;
+  font-size: 12px;
+}
+
+.footer-small {
+  color: #AAB6C5;
+  font-size: 10px;
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .site-header {
+    height: 60px;
+    padding: 0 18px;
+  }
+
+  .site-logo {
+    font-size: 11px;
+  }
+
+  .site-header nav {
+    gap: 14px;
+  }
+
+  .hero {
+    min-height: 440px;
+  }
+
+  .home-section {
+    padding: 55px 20px;
+  }
+
+  .episode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .novel-main {
+    padding: 35px 16px 70px;
+  }
+
+  .settings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .reader-text {
+    padding: 20px;
+    height: 65vh;
+    min-height: 350px;
+  }
+
+  .reader-heading h1 {
+    font-size: 25px;
+  }
+}

@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>物語を読む｜盈虚の月は誰がために</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body data-page="novel">
+  <header class="site-header">
+    <a class="site-logo" href="index.html">
+      盈虚の月は誰がために
+    </a>
+    <nav>
+      <a href="index.html">HOME</a>
+      <a href="novel.html">NOVEL</a>
+    </nav>
+  </header>
+
+  <main class="novel-main">
+    <section id="episode-list-section">
+      <div class="page-heading">
+        <p class="section-label">STORY</p>
+        <h1>物語一覧</h1>
+        <p>公開中のエピソード</p>
+      </div>
+
+      <div id="episode-list" class="episode-list">
+        <p class="loading-message">作品を読み込んでいます……</p>
+      </div>
+    </section>
+
+    <section id="reader" hidden>
+      <a class="back-link" href="novel.html">
+        ← 物語一覧へ戻る
+      </a>
+
+      <header class="reader-heading">
+        <p id="reader-chapter" class="reader-chapter"></p>
+        <h1 id="reader-title"></h1>
+        <p id="reader-subtitle" class="reader-subtitle"></p>
+        <p id="reader-date" class="reader-date"></p>
+      </header>
+
+      <section class="settings-panel">
+        <h2>読書設定</h2>
+
+        <div class="settings-grid">
+          <label>
+            文字
+            <select id="font-setting">
+              <option value="mincho">明朝体</option>
+              <option value="gothic">ゴシック体</option>
+            </select>
+          </label>
+
+          <label>
+            配色
+            <select id="color-setting">
+              <option value="white-black">白地・黒文字</option>
+              <option value="white-navy">白地・紺文字</option>
+              <option value="black-white">黒地・白文字</option>
+              <option value="navy-white">紺地・白文字</option>
+            </select>
+          </label>
+
+          <label>
+            表示方向
+            <select id="direction-setting">
+              <option value="vertical">縦書き</option>
+              <option value="horizontal">横書き</option>
+            </select>
+          </label>
+
+          <label>
+            文字サイズ
+            <select id="size-setting">
+              <option value="small">小</option>
+              <option value="medium">中</option>
+              <option value="large">大</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <div class="bookmark-tools">
+        <button id="manual-bookmark" class="secondary-button">
+          この文まで読んだ
+        </button>
+        <button id="go-top" class="secondary-button" hidden>
+          先頭に移動
+        </button>
+        <p id="bookmark-message" aria-live="polite"></p>
+      </div>
+
+      <article id="reader-text" class="reader-text"></article>
+
+      <nav class="episode-navigation">
+        <button id="previous-episode" class="secondary-button">
+          ← 前の話
+        </button>
+        <button id="next-episode" class="primary-button">
+          次の話 →
+        </button>
+      </nav>
+
+      <section class="comments-section">
+        <p class="section-label">COMMUNITY</p>
+        <h2>感想・交流掲示板</h2>
+        <p class="comments-intro">
+          このエピソードについて、感想や考察をお寄せください。
+        </p>
+
+        <div id="comments-area" class="comments-area" hidden>
+          <div data-disfora-comments></div>
+        </div>
+        <p id="comments-notice" class="comments-notice">
+          掲示板はサイト公開後に利用できるようになります。
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="index.html">HOME</a>
+    <p>盈虚の月は誰がために</p>
+  </footer>
+</body>
+</html>
