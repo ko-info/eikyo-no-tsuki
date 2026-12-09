@@ -2,13 +2,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap');
 
 :root {
-  --navy: #111d30;
-  --navy-deep: #0c1728;
-  --navy-light: #1d2b40;
+  --navy: #17243a;
+  --navy-deep: #111c2e;
+  --navy-light: #26364d;
   --silver: #e1e5eb;
-  --silver-muted: #aeb9c8;
-  --line: rgba(190, 202, 218, 0.28);
+  --silver-muted: #b4bfce;
+  --line: rgba(190, 202, 218, 0.24);
 }
+
+/* 共通 */
 
 * {
   box-sizing: border-box;
@@ -20,199 +22,37 @@ html {
 
 body {
   margin: 0;
-  background: var(--navy);
   color: var(--silver);
   font-family: "Noto Serif JP", "Yu Mincho", serif;
+
+  /* 紺色の和紙風。目立つ模様や星は使わない */
+  background-color: var(--navy);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.018) 0px,
+      rgba(0, 0, 0, 0.018) 1px,
+      transparent 1px,
+      transparent 5px
+    );
 }
 
 [hidden] {
   display: none !important;
 }
 
-/* HOME */
-
-.home-page {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 0%, #263750 0%, transparent 58%),
-    linear-gradient(150deg, #17263c, #0c1728 75%);
-}
-
-.home-layout {
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.home-hero {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  min-height: 650px;
-  height: min(78vh, 780px);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 65px 20px 50px;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(83, 103, 130, 0.15), transparent 60%);
-}
-
-.hero-decoration {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.moon {
-  position: absolute;
-  top: 14%;
-  right: 16%;
-  width: 125px;
-  height: 125px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 35%, #e6e8eb, #aab4c2 58%, #778397);
-  opacity: 0.65;
-  box-shadow: 0 0 70px rgba(190, 202, 218, 0.12);
-}
-
-.moon::after {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 30px;
-  width: 125px;
-  height: 125px;
-  border-radius: 50%;
-  background: #17263c;
-}
-
-.orbit {
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  width: min(700px, 90vw);
-  height: 220px;
-  border: 1px solid rgba(190, 202, 218, 0.12);
-  border-radius: 50%;
-  transform: translate(-50%, -50%) rotate(-20deg);
-}
-
-.orbit-two {
-  width: min(580px, 80vw);
-  height: 310px;
-  transform: translate(-50%, -50%) rotate(30deg);
-  opacity: 0.55;
-}
-
-.hero-kicker {
-  margin: 0 0 35px;
-  color: var(--silver-muted);
-  font-family: "Noto Sans JP", sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
-}
-
-.main-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  color: var(--silver);
-  font-family: "Noto Serif JP", "Yu Mincho", serif;
-  font-size: clamp(2.1rem, 7vw, 4.5rem);
-  font-weight: 400;
-  letter-spacing: 0.18em;
-  line-height: 1.8;
-  text-align: center;
-  text-shadow: 0 2px 18px rgba(220, 228, 240, 0.13);
-}
-
-.main-title span {
-  display: block;
-  white-space: nowrap;
-}
-
-.hero-divider {
-  width: 45px;
-  height: 1px;
-  margin: 35px 0 30px;
-  background: var(--silver-muted);
-  opacity: 0.7;
-}
-
-.enter-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  min-width: 190px;
-  padding: 14px 22px;
-  border: 1px solid rgba(190, 202, 218, 0.6);
-  color: var(--silver);
-  text-decoration: none;
-  font-size: 0.9rem;
-  letter-spacing: 0.16em;
-  transition: background 0.25s, color 0.25s;
-}
-
-.enter-button:hover {
-  background: rgba(225, 229, 235, 0.12);
-}
-
-.home-footer {
-  margin-top: auto;
-  padding: 20px;
-  border-top: 1px solid rgba(190, 202, 218, 0.12);
-  color: #8795a8;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-align: center;
-}
-
-/* 小説ページ */
+/* HOME・NOVEL共通レイアウト */
 
 .novel-page {
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 0%, #20334e 0%, var(--navy) 55%);
-}
-
-.home-icon {
-  position: fixed;
-  z-index: 20;
-  top: 22px;
-  left: 22px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: rgba(16, 29, 51, 0.9);
-  color: var(--silver);
-  transition: background 0.2s, transform 0.2s;
-}
-
-.home-icon:hover {
-  background: #263a58;
-  transform: translateY(-2px);
-}
-
-.home-icon svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  background-color: var(--navy);
 }
 
 .site-main {
@@ -221,21 +61,21 @@ body {
   padding: 100px 0 90px;
 }
 
+.home-main {
+  padding-top: 105px;
+}
+
 .page-title {
   margin: 0 0 58px;
   color: var(--silver);
   font-size: clamp(1.5rem, 4vw, 2.3rem);
   font-weight: 500;
   letter-spacing: 0.1em;
+  line-height: 1.8;
   text-align: center;
 }
 
-.section-caption {
-  color: var(--silver-muted);
-  font-family: "Noto Sans JP", sans-serif;
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-}
+/* エピソード一覧 */
 
 .list-toolbar {
   display: flex;
@@ -245,8 +85,12 @@ body {
   border-bottom: 1px solid var(--line);
 }
 
-.list-toolbar .section-caption {
+.section-caption {
   margin-right: auto;
+  color: var(--silver-muted);
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
 }
 
 .sort-label,
@@ -259,14 +103,18 @@ body {
   min-width: 110px;
   padding: 9px 28px 9px 11px;
   border: 1px solid var(--line);
-  border-radius: 3px;
-  background: #172943;
+  border-radius: 2px;
+  background: #1b2a41;
   color: var(--silver);
   font: inherit;
   font-size: 0.85rem;
+  cursor: pointer;
 }
 
-/* エピソード一覧 */
+.elegant-select:focus {
+  outline: 1px solid var(--silver-muted);
+  outline-offset: 2px;
+}
 
 .episodes {
   margin-top: 10px;
@@ -278,11 +126,11 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.11);
   color: inherit;
   text-decoration: none;
-  transition: padding 0.2s, background 0.2s;
+  transition: background 0.2s, padding 0.2s;
 }
 
 .episode-card:hover {
-  padding-left: 17px;
+  padding-left: 15px;
   background: rgba(255, 255, 255, 0.035);
 }
 
@@ -310,7 +158,7 @@ body {
 
 .episode-card-date {
   margin: 10px 0 0;
-  color: #8795a9;
+  color: #9ba8ba;
   font-family: "Noto Sans JP", sans-serif;
   font-size: 0.75rem;
 }
@@ -323,7 +171,36 @@ body {
   line-height: 1.8;
 }
 
-/* 本文 */
+/* NOVEL：一覧にもどる */
+
+.back-to-list {
+  position: fixed;
+  z-index: 20;
+  top: 20px;
+  left: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: rgba(17, 28, 46, 0.94);
+  color: var(--silver);
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  transition: background 0.2s;
+}
+
+.back-to-list:hover {
+  background: var(--navy-light);
+}
+
+.back-to-list span:first-child {
+  font-family: sans-serif;
+  font-size: 1rem;
+}
+
+/* 本文ページ */
 
 .reader-heading {
   margin-bottom: 32px;
@@ -338,6 +215,7 @@ body {
 
 .reader-title {
   margin: 12px 0;
+  color: var(--silver);
   font-size: clamp(1.5rem, 4vw, 2.2rem);
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -349,10 +227,12 @@ body {
 }
 
 .episode-date {
-  color: #8795a9;
+  color: #9ba8ba;
   font-family: "Noto Sans JP", sans-serif;
   font-size: 0.78rem;
 }
+
+/* 読書設定 */
 
 .reader-settings {
   display: flex;
@@ -362,7 +242,7 @@ body {
   margin: 32px 0 18px;
   padding: 18px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .setting-group {
@@ -377,6 +257,8 @@ body {
   font-size: 0.85rem;
   text-align: center;
 }
+
+/* 本文表示エリア */
 
 .reading-area {
   overflow: auto;
@@ -413,24 +295,37 @@ body {
   font-size: 1.2rem;
 }
 
+/* 配色：選択順に対応 */
+
+/* 白地・黒文字 */
 .reading-area.color-paper {
   background: #f8f7f2;
   color: #20232a;
 }
 
+/* 白地・紺文字 */
+.reading-area.color-blue {
+  background: #f8f7f2;
+  color: #172b49;
+}
+
+/* 黒地・白文字 */
+.reading-area.color-dark {
+  background: #111111;
+  color: #f5f3ec;
+}
+
+/* 紺地・白文字 */
 .reading-area.color-night {
   background: #172943;
   color: #f5f3ec;
 }
 
-.reading-area.color-dark {
-  background: #111;
-  color: #f5f3ec;
-}
+/* 横書き・縦書き */
 
-.reading-area.color-blue {
-  background: #f8f7f2;
-  color: #172b49;
+.episode-body.writing-horizontal {
+  writing-mode: horizontal-tb;
+  line-height: 2.35;
 }
 
 .episode-body.writing-vertical {
@@ -438,11 +333,6 @@ body {
   text-orientation: mixed;
   min-height: 450px;
   line-height: 2.2;
-}
-
-.episode-body.writing-horizontal {
-  writing-mode: horizontal-tb;
-  line-height: 2.35;
 }
 
 /* コメント */
@@ -474,7 +364,7 @@ body {
   gap: 10px;
   padding: 22px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .comment-form label,
@@ -521,7 +411,7 @@ body {
   color: var(--silver);
   font: inherit;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s;
 }
 
 .submit-button:hover {
@@ -566,7 +456,7 @@ body {
 
 .comment-meta {
   margin-top: 10px;
-  color: #8795a9;
+  color: #9ba8ba;
   font-family: "Noto Sans JP", sans-serif;
   font-size: 0.72rem;
 }
@@ -607,62 +497,28 @@ body {
 /* スマートフォン */
 
 @media (max-width: 600px) {
-  .home-hero {
-    min-height: 530px;
-    height: 75svh;
-    padding: 65px 15px 40px;
-  }
-
-  .hero-kicker {
-    margin-bottom: 25px;
-    font-size: 0.65rem;
-  }
-
-  .main-title {
-    gap: 5px;
-    font-size: clamp(2rem, 9vw, 3rem);
-    letter-spacing: 0.12em;
-  }
-
-  .moon {
-    top: 12%;
-    right: 8%;
-    width: 85px;
-    height: 85px;
-  }
-
-  .moon::after {
-    width: 85px;
-    height: 85px;
-    left: 20px;
-  }
-
-  .orbit {
-    height: 150px;
-  }
-
-  .orbit-two {
-    height: 230px;
-  }
-
-  .home-icon {
-    top: 14px;
-    left: 14px;
-    width: 40px;
-    height: 40px;
-  }
-
   .site-main {
     width: calc(100% - 30px);
     padding-top: 85px;
   }
 
+  .home-main {
+    padding-top: 75px;
+  }
+
   .page-title {
     margin-bottom: 38px;
+    font-size: clamp(1.45rem, 6vw, 2rem);
   }
 
   .list-toolbar {
     gap: 9px;
+  }
+
+  .back-to-list {
+    top: 12px;
+    left: 12px;
+    padding: 9px 11px;
   }
 
   .reader-settings {

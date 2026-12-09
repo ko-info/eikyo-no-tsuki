@@ -4,37 +4,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111d30">
+  <meta name="theme-color" content="#17243a">
   <title>盈虚の月は誰がために</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="home-page">
+<body class="novel-page">
 
-  <main class="home-layout">
-    <section class="home-hero">
-      <div class="hero-decoration" aria-hidden="true">
-        <span class="moon"></span>
-        <span class="orbit orbit-one"></span>
-        <span class="orbit orbit-two"></span>
+  <main class="site-main home-main">
+    <section id="episode-list" class="episode-list-section">
+
+      <h1 class="page-title">盈虚の月は誰がために</h1>
+
+      <div class="list-toolbar">
+        <span class="section-caption">EPISODES</span>
+        <label class="sort-label" for="sort-order">並び順</label>
+        <select id="sort-order" class="elegant-select">
+          <option value="new">新しい順</option>
+          <option value="old">古い順</option>
+        </select>
       </div>
 
-      <h1 class="main-title">
-        <span>盈虚の月は</span>
-        <span>誰がために</span>
-      </h1>
+      <div id="episodes" class="episodes">
+        <p class="loading-message">エピソードを読み込んでいます。</p>
+      </div>
 
-      <div class="hero-divider"></div>
-
-      <a class="enter-button" href="novel.html">
-        <span>物語を読む</span>
-        <span aria-hidden="true">↓</span>
-      </a>
     </section>
-
-    <footer class="home-footer">
-      <span>盈虚の月は誰がために</span>
-    </footer>
   </main>
 
+  <script src="script.js"></script>
 </body>
 </html>

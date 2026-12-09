@@ -4,34 +4,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101d33">
+  <meta name="theme-color" content="#17243a">
   <title>盈虚の月は誰がために</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="novel-page">
-  <a class="home-icon" href="index.html" aria-label="トップページへ" title="トップページへ">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 11.2 12 4l9 7.2M5.5 10v10h13V10M9.5 20v-6h5v6"/>
-    </svg>
+
+  <a class="back-to-list" href="index.html">
+    <span aria-hidden="true">←</span>
+    <span>一覧にもどる</span>
   </a>
 
   <main class="site-main">
-    <section id="episode-list" class="episode-list-section">
-      <h1 class="page-title">盈虚の月は誰がために</h1>
-      <div class="list-toolbar">
-        <span class="section-caption">EPISODES</span>
-        <label class="sort-label" for="sort-order">並び順</label>
-        <select id="sort-order" class="elegant-select">
-          <option value="new">新しい順</option>
-          <option value="old">古い順</option>
-        </select>
-      </div>
-      <div id="episodes" class="episodes">
-        <p class="loading-message">エピソードを読み込んでいます。</p>
-      </div>
-    </section>
 
     <article id="reader" class="reader-section" hidden>
+
       <div class="reader-heading">
         <p id="episode-number" class="episode-number"></p>
         <h1 id="episode-title" class="reader-title"></h1>
@@ -40,6 +27,7 @@
       </div>
 
       <section class="reader-settings" aria-label="読書設定">
+
         <div class="setting-group">
           <label for="font-choice">書体</label>
           <select id="font-choice" class="elegant-select">
@@ -47,6 +35,7 @@
             <option value="gothic">ゴシック体</option>
           </select>
         </div>
+
         <div class="setting-group">
           <label for="size-choice">文字サイズ</label>
           <select id="size-choice" class="elegant-select">
@@ -55,22 +44,25 @@
             <option value="large">大</option>
           </select>
         </div>
+
         <div class="setting-group">
           <label for="color-choice">配色</label>
           <select id="color-choice" class="elegant-select">
-            <option value="paper">白地・黒文字</option>
-            <option value="night">紺地・白文字</option>
-            <option value="dark">黒地・白文字</option>
-            <option value="blue">白地・紺文字</option>
+            <option value="paper" selected>白 / 黒</option>
+            <option value="blue">白 / 紺</option>
+            <option value="dark">黒 / 白</option>
+            <option value="night">紺 / 白</option>
           </select>
         </div>
+
         <div class="setting-group">
           <label for="writing-choice">方向</label>
           <select id="writing-choice" class="elegant-select">
+            <option value="horizontal" selected>横書き</option>
             <option value="vertical">縦書き</option>
-            <option value="horizontal">横書き</option>
           </select>
         </div>
+
       </section>
 
       <p id="restore-notice" class="restore-notice" hidden>
@@ -82,17 +74,31 @@
       </div>
 
       <section id="comments-section" class="comments-section">
+
         <h2 class="comments-title">コメント</h2>
+
         <p class="comments-description">
-          感想や考察、作者へのメッセージなどをお書きください。作者のモチベになります！感謝！
+          物語の感想や考察、作者へのメッセージなど、お気軽にお寄せください。皆さまのコメントが創作の励みになります。ありがとうございます。
         </p>
 
         <form id="comment-form" class="comment-form">
           <label for="nickname">ニックネーム</label>
-          <input id="nickname" name="nickname" maxlength="20" required placeholder="ニックネーム">
+          <input
+            id="nickname"
+            name="nickname"
+            maxlength="20"
+            required
+            placeholder="ニックネーム"
+          >
 
           <label for="comment-body">コメント</label>
-          <textarea id="comment-body" name="body" maxlength="2000" required placeholder="コメントを記入"></textarea>
+          <textarea
+            id="comment-body"
+            name="body"
+            maxlength="2000"
+            required
+            placeholder="コメントを記入"
+          ></textarea>
 
           <button type="submit" class="submit-button">送信</button>
           <p id="comment-status" class="form-status" aria-live="polite"></p>
@@ -101,10 +107,12 @@
         <div id="comment-list" class="comment-list">
           <p class="loading-message">コメントを読み込んでいます。</p>
         </div>
+
       </section>
     </article>
 
     <p id="page-error" class="page-error" hidden></p>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
